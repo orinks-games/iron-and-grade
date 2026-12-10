@@ -1,7 +1,9 @@
 //! Iron & Grade: Hearken engine shell, settings, actions, categories, and title menu.
 
 pub mod audio;
+pub mod career;
 pub mod crew;
+pub mod modes;
 pub mod sim;
 
 use hearken::menu::{Label, Menu, MenuCore, MenuItem};
