@@ -1,5 +1,7 @@
 //! Iron & Grade: Hearken engine shell, settings, actions, categories, and title menu.
 
+pub mod sim;
+
 use hearken::menu::{Label, Menu, MenuCore, MenuItem};
 use hearken::screens::{HelpScreen, SettingsScreen};
 use hearken::voice::{HasVoiceSettings, VoiceSettings};
