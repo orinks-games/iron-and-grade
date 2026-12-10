@@ -1,5 +1,7 @@
 //! Iron & Grade: Hearken engine shell, settings, actions, categories, and title menu.
 
+pub mod audio;
+pub mod crew;
 pub mod sim;
 
 use hearken::menu::{Label, Menu, MenuCore, MenuItem};
@@ -393,6 +395,7 @@ const VERBOSITY_LEVELS: &[Level<SiteCategory>] = &[
 pub struct GameData {
     pub active_station_index: usize,
     pub radio_muted: bool,
+    pub active_site: Option<sim::SiteWorld>,
 }
 
 impl GameData {
@@ -427,6 +430,20 @@ impl Game for IronAndGradeGame {
         }
     }
 
+    fn builtin_clips() -> Option<Box<dyn hearken::audio::ClipSource>> {
+        Some(audio::synth::builtin_clips())
+    }
+
+    fn occluded(data: &Self::Data, listener: hearken::Vec3, pos: hearken::Vec3) -> bool {
+        data.active_site
+            .as_ref()
+            .is_some_and(|site| site.is_occluded(listener, pos))
+    }
+
+    fn soundtrack() -> Vec<hearken::Track> {
+        audio::soundtrack::tracks()
+    }
+
     fn verbosity() -> Verbosity<Self::Category> {
         Verbosity {
             levels: VERBOSITY_LEVELS,
@@ -435,6 +452,7 @@ impl Game for IronAndGradeGame {
 
     fn settings_rows(_ctx: &Ctx<Self>, mut rows: Vec<SettingsRow<Self>>) -> Vec<SettingsRow<Self>> {
         type S = SettingsScreen<IronAndGradeGame>;
+        rows.extend(hearken::voice::settings_rows(crew::CREW));
         rows.push(
             SettingsRow::new(
                 "units",
@@ -605,5 +623,53 @@ impl Menu for TitleScreen {
         if !platform::MOBILE {
             ctx.say("Press Enter on Quit to leave.");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use hearken::Headless;
+
+    #[test]
+    fn game_wires_builtin_clips_soundtrack_and_occlusion() {
+        let mut clips = IronAndGradeGame::builtin_clips().expect("builtin clips configured");
+        assert!(clips.load("sfx/horn").is_some());
+        assert!(clips.load("music/title").is_some());
+
+        assert_eq!(IronAndGradeGame::soundtrack().len(), 8);
+
+        let mut data = GameData::new();
+        assert!(!IronAndGradeGame::occluded(
+            &data,
+            hearken::Vec3::new(0.0, 0.0, 1.0),
+            hearken::Vec3::new(10.0, 0.0, 0.0)
+        ));
+
+        let mut world = sim::SiteWorld::new(6, 6, 4.0);
+        world
+            .structures
+            .push((hearken::Vec3::new(5.0, 0.0, 0.0), 1.5));
+        data.active_site = Some(world);
+        assert!(IronAndGradeGame::occluded(
+            &data,
+            hearken::Vec3::new(0.0, 0.0, 1.0),
+            hearken::Vec3::new(10.0, 0.0, 0.0)
+        ));
+    }
+
+    #[test]
+    fn game_settings_rows_prepend_crew_voices_before_game_rows() {
+        let h: Headless<IronAndGradeGame> = Headless::new(GameData::new(), TitleScreen::new());
+        let rows = IronAndGradeGame::settings_rows(&h.app.ctx, Vec::new());
+        let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
+        assert!(ids.starts_with(&[
+            "voice_mode",
+            "voice_speaker_foreman",
+            "voice_speaker_dispatch",
+            "voice_speaker_inspector",
+            "voice_rate",
+        ]));
+        assert!(ids.ends_with(&["units", "cab_audio", "cab_window_open", "spotter_level"]));
     }
 }
