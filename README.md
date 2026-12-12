@@ -2,7 +2,15 @@
 
 An audio construction simulator for blind and visually impaired players.
 
-## Features
+## Playable now
+
+Choose Practice Yard and press Enter. You start in a bulldozer on a gravel grading site. Press B for the nearest work target and utility, hold Up to drive, then tap R for position and grade error. Hold S to cut below grade or W to raise the blade. Tab cycles through seven machines. Escape discards the session and returns to the title.
+
+The yard also has a skid steer, excavator, dump truck, concrete mixer, vibratory compactor and mobile crane. All share one grading site. Specialized jobs, career progression, cab audio and continuous gauges are not available from this screen. Settings and Help are available from the title.
+
+## Design goals
+
+The following modes, equipment and audio systems describe the broader design. Some have simulation or audio code but no playable menu route. The proposed motor grader and wheel loader are absent from the current fleet.
 
 ### Five Play Modes
 - **Career**: Bid on contracts, buy or rent machines, manage fuel and repairs, and advance across five tiers: Grade & Earthworks, Municipal Roads, Commercial Sites, Civil Bridges & Channels, and Mega Projects.
@@ -28,6 +36,8 @@ An audio construction simulator for blind and visually impaired players.
 - **Imperial & Metric Units**: Switchable measurements in Settings.
 
 ## Default Controls
+
+Cab audio, cab window and radio bindings are reserved for future use.
 
 | Action | Keyboard | Controller |
 |---|---|---|

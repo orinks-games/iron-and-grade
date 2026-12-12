@@ -5,6 +5,7 @@ pub mod career;
 pub mod crew;
 pub mod modes;
 pub mod sim;
+mod yard;
 
 use hearken::menu::{Label, Menu, MenuCore, MenuItem};
 use hearken::screens::{HelpScreen, SettingsScreen};
@@ -598,6 +599,11 @@ impl Menu for TitleScreen {
         _ctx: &mut Ctx<IronAndGradeGame>,
     ) -> Vec<MenuItem<Self, IronAndGradeGame>> {
         let mut items = vec![
+            MenuItem::new(
+                "Practice Yard",
+                |_s: &mut Self, ctx: &mut Ctx<IronAndGradeGame>| ctx.push(yard::Yard::default()),
+            )
+            .help("Drive and operate seven machines. Escape discards this practice session."),
             MenuItem::new(
                 "Settings",
                 |_s: &mut Self, ctx: &mut Ctx<IronAndGradeGame>| {

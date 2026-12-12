@@ -15,7 +15,8 @@ fn start() -> Headless<IronAndGradeGame> {
 #[test]
 fn title_screen_announces_and_opens_help_and_settings() {
     let mut h = start();
-    assert_eq!(h.spoken(), ["Iron & Grade.", "Settings. 1 of 3."]);
+    assert_eq!(h.spoken(), ["Iron & Grade.", "Practice Yard. 1 of 4."]);
+    h.press(Key::Down);
 
     h.clear();
     h.press(Key::Return);
@@ -25,7 +26,7 @@ fn title_screen_announces_and_opens_help_and_settings() {
     h.clear();
     h.press(Key::Escape);
     assert_eq!(h.app.top_name(), "title");
-    assert_eq!(h.spoken(), ["Iron & Grade.", "Settings. 1 of 3."]);
+    assert_eq!(h.spoken(), ["Iron & Grade.", "Settings. 2 of 4."]);
 
     h.press(Key::Down);
     h.clear();
@@ -42,6 +43,7 @@ fn title_screen_announces_and_opens_help_and_settings() {
 #[test]
 fn escape_on_title_does_not_quit_and_quit_exits() {
     let mut h = start();
+    h.press(Key::Down);
     h.clear();
     h.press(Key::Escape);
     assert_eq!(h.spoken(), ["Press Enter on Quit to leave."]);
@@ -153,6 +155,7 @@ fn iron_settings_round_trip_and_voice_trait() {
 #[test]
 fn settings_screen_adjusts_game_settings() {
     let mut h = start();
+    h.press(Key::Down);
     h.press(Key::Return); // Settings
     assert_eq!(h.app.top_name(), "settings");
 
